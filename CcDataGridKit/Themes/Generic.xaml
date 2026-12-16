@@ -1,0 +1,422 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:CcDataGridKit">
+
+    <!-- Default (light) theme brushes. Override these keys in application resources, or set the CcDataGrid brush
+         properties in a style (see CcDataGridKit.MaterialDesign). -->
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.BackgroundBrushKey}" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.ForegroundBrushKey}" Color="#FF1F1F1F" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.BorderBrushKey}" Color="#FFC8C8C8" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.SelectionBackgroundBrushKey}" Color="#FFCCE4F7" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.SelectionForegroundBrushKey}" Color="#FF000000" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.CurrentCellBorderBrushKey}" Color="#FF0078D4" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.ErrorBrushKey}" Color="#FFD13438" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.HeaderBackgroundBrushKey}" Color="#FFF3F3F3" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.HeaderForegroundBrushKey}" Color="#FF333333" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.GridLineBrushKey}" Color="#FFE1E1E1" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.AlternatingRowBrushKey}" Color="#FFFAFAFA" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.ToolbarBackgroundBrushKey}" Color="#FFF7F7F7" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.OverlayBackgroundBrushKey}" Color="#66FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.AccentBrushKey}" Color="#FF0078D4" />
+    <SolidColorBrush x:Key="{x:Static local:CcResourceKeys.PopupBackgroundBrushKey}" Color="#FFFFFFFF" />
+
+    <BooleanToVisibilityConverter x:Key="CcBoolToVisibility" />
+
+    <!-- Cell: selection and marked errors are evaluated by CcDataGrid, not by the built-in SelectedCells. -->
+    <Style x:Key="{x:Static local:CcResourceKeys.CellStyleKey}" TargetType="{x:Type DataGridCell}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridCell}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter VerticalAlignment="Stretch" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Value="True">
+                <DataTrigger.Binding>
+                    <MultiBinding Converter="{x:Static local:CcCellStateConverter.IsSelected}">
+                        <Binding />
+                        <Binding Path="Column" RelativeSource="{RelativeSource Self}" />
+                        <Binding Path="(local:CcDataGrid.Owner).SelectionVersion" RelativeSource="{RelativeSource Self}" />
+                        <Binding Path="(local:CcDataGrid.Owner)" RelativeSource="{RelativeSource Self}" />
+                    </MultiBinding>
+                </DataTrigger.Binding>
+                <Setter Property="Background" Value="{Binding Path=(local:CcDataGrid.Owner).SelectionBackground, RelativeSource={RelativeSource Self}}" />
+                <Setter Property="Foreground" Value="{Binding Path=(local:CcDataGrid.Owner).SelectionForeground, RelativeSource={RelativeSource Self}}" />
+            </DataTrigger>
+            <DataTrigger Value="True">
+                <DataTrigger.Binding>
+                    <MultiBinding Converter="{x:Static local:CcCellStateConverter.HasError}">
+                        <Binding />
+                        <Binding Path="Column" RelativeSource="{RelativeSource Self}" />
+                        <Binding Path="(local:CcDataGrid.Owner).ErrorVersion" RelativeSource="{RelativeSource Self}" />
+                        <Binding Path="(local:CcDataGrid.Owner)" RelativeSource="{RelativeSource Self}" />
+                    </MultiBinding>
+                </DataTrigger.Binding>
+                <Setter Property="BorderBrush" Value="{Binding Path=(local:CcDataGrid.Owner).ErrorBrush, RelativeSource={RelativeSource Self}}" />
+                <Setter Property="ToolTip">
+                    <Setter.Value>
+                        <MultiBinding Converter="{x:Static local:CcCellStateConverter.ErrorText}">
+                            <Binding />
+                            <Binding Path="Column" RelativeSource="{RelativeSource Self}" />
+                            <Binding Path="(local:CcDataGrid.Owner).ErrorVersion" RelativeSource="{RelativeSource Self}" />
+                            <Binding Path="(local:CcDataGrid.Owner)" RelativeSource="{RelativeSource Self}" />
+                        </MultiBinding>
+                    </Setter.Value>
+                </Setter>
+            </DataTrigger>
+            <!-- The built-in single selection marks the current cell. -->
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="BorderBrush" Value="{Binding Path=(local:CcDataGrid.Owner).CurrentCellBorderBrush, RelativeSource={RelativeSource Self}}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="CcHeaderGripperStyle" TargetType="{x:Type Thumb}">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="SizeWE" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CcFilterButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Margin" Value="4,0,0,0" />
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type DataGridColumnHeader}}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="2">
+                        <Path x:Name="Glyph" Width="10" Height="10" Stretch="Uniform" Opacity="0.6"
+                              Fill="{TemplateBinding Foreground}"
+                              Data="M0,0 L10,0 L6.2,4.8 L6.2,10 L3.8,8.6 L3.8,4.8 Z" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Glyph" Property="Opacity" Value="1" />
+                            <Setter TargetName="Bd" Property="Background" Value="#22808080" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Column.IsFiltered, RelativeSource={RelativeSource AncestorType={x:Type DataGridColumnHeader}}}" Value="True">
+                            <Setter TargetName="Glyph" Property="Opacity" Value="1" />
+                            <Setter TargetName="Glyph" Property="Fill" Value="{Binding AccentBrush, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Header content: text plus the optional filter button. -->
+    <DataTemplate x:Key="{x:Static local:CcResourceKeys.ColumnHeaderContentTemplateKey}">
+        <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right"
+                    Style="{StaticResource CcFilterButtonStyle}"
+                    Command="{x:Static local:CcCommands.OpenColumnFilter}"
+                    CommandParameter="{Binding Column, RelativeSource={RelativeSource AncestorType={x:Type DataGridColumnHeader}}}">
+                <Button.Visibility>
+                    <MultiBinding Converter="{x:Static local:CcAllTrueToVisibilityConverter.Instance}">
+                        <Binding Path="ShowColumnFilter" RelativeSource="{RelativeSource AncestorType={x:Type local:CcDataGrid}}" />
+                        <Binding Path="Column.CanFilter" RelativeSource="{RelativeSource AncestorType={x:Type DataGridColumnHeader}}" />
+                    </MultiBinding>
+                </Button.Visibility>
+            </Button>
+            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        </DockPanel>
+    </DataTemplate>
+
+    <Style x:Key="{x:Static local:CcResourceKeys.ColumnHeaderStyleKey}" TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="Background" Value="{Binding HeaderBackground, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}" />
+        <Setter Property="Foreground" Value="{Binding HeaderForeground, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}" />
+        <Setter Property="BorderBrush" Value="{Binding GridLineBrush, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Padding" Value="6,0,4,0" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="ContentTemplate" Value="{StaticResource {x:Static local:CcResourceKeys.ColumnHeaderContentTemplateKey}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <DockPanel>
+                                <Path x:Name="SortArrow" DockPanel.Dock="Right" Visibility="Collapsed"
+                                      Width="8" Height="5" Margin="4,0,0,0" Stretch="Fill" VerticalAlignment="Center"
+                                      Fill="{TemplateBinding Foreground}" Data="M0,0 L8,0 L4,5 Z"
+                                      RenderTransformOrigin="0.5,0.5" />
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                  RecognizesAccessKey="True" />
+                            </DockPanel>
+                        </Border>
+                        <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Style="{StaticResource CcHeaderGripperStyle}" />
+                        <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Style="{StaticResource CcHeaderGripperStyle}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="SortDirection" Value="Ascending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SortArrow" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="180" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="SortDirection" Value="Descending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static local:CcResourceKeys.RowHeaderStyleKey}" TargetType="{x:Type DataGridRowHeader}">
+        <Setter Property="Background" Value="{Binding HeaderBackground, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}" />
+        <Setter Property="Foreground" Value="{Binding HeaderForeground, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}" />
+        <Setter Property="BorderBrush" Value="{Binding GridLineBrush, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridRowHeader}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="0,0,1,1"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CcSelectAllButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{Binding HeaderBackground, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}"
+                            BorderBrush="{Binding GridLineBrush, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}"
+                            BorderThickness="0,0,1,1">
+                        <Path Data="M8,0 L8,8 L0,8 Z" Fill="{Binding HeaderForeground, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}"
+                              Opacity="0.35" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,3" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type local:CcDataGrid}">
+        <Setter Property="Background" Value="{DynamicResource {x:Static local:CcResourceKeys.BackgroundBrushKey}}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static local:CcResourceKeys.ForegroundBrushKey}}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:CcResourceKeys.BorderBrushKey}}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="SelectionBackground" Value="{DynamicResource {x:Static local:CcResourceKeys.SelectionBackgroundBrushKey}}" />
+        <Setter Property="SelectionForeground" Value="{DynamicResource {x:Static local:CcResourceKeys.SelectionForegroundBrushKey}}" />
+        <Setter Property="CurrentCellBorderBrush" Value="{DynamicResource {x:Static local:CcResourceKeys.CurrentCellBorderBrushKey}}" />
+        <Setter Property="ErrorBrush" Value="{DynamicResource {x:Static local:CcResourceKeys.ErrorBrushKey}}" />
+        <Setter Property="HeaderBackground" Value="{DynamicResource {x:Static local:CcResourceKeys.HeaderBackgroundBrushKey}}" />
+        <Setter Property="HeaderForeground" Value="{DynamicResource {x:Static local:CcResourceKeys.HeaderForegroundBrushKey}}" />
+        <Setter Property="GridLineBrush" Value="{DynamicResource {x:Static local:CcResourceKeys.GridLineBrushKey}}" />
+        <Setter Property="ToolbarBackground" Value="{DynamicResource {x:Static local:CcResourceKeys.ToolbarBackgroundBrushKey}}" />
+        <Setter Property="OverlayBackground" Value="{DynamicResource {x:Static local:CcResourceKeys.OverlayBackgroundBrushKey}}" />
+        <Setter Property="AccentBrush" Value="{DynamicResource {x:Static local:CcResourceKeys.AccentBrushKey}}" />
+        <Setter Property="PopupBackground" Value="{DynamicResource {x:Static local:CcResourceKeys.PopupBackgroundBrushKey}}" />
+        <Setter Property="RowBackground" Value="Transparent" />
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource {x:Static local:CcResourceKeys.AlternatingRowBrushKey}}" />
+        <Setter Property="AlternationCount" Value="2" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{Binding GridLineBrush, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{Binding GridLineBrush, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="GridLinesVisibility" Value="All" />
+        <Setter Property="HeadersVisibility" Value="All" />
+        <Setter Property="RowHeight" Value="26" />
+        <Setter Property="ColumnHeaderHeight" Value="30" />
+        <Setter Property="CellStyle" Value="{StaticResource {x:Static local:CcResourceKeys.CellStyleKey}}" />
+        <Setter Property="ColumnHeaderStyle" Value="{StaticResource {x:Static local:CcResourceKeys.ColumnHeaderStyleKey}}" />
+        <Setter Property="RowHeaderStyle" Value="{StaticResource {x:Static local:CcResourceKeys.RowHeaderStyleKey}}" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.PanningMode" Value="Both" />
+        <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:CcDataGrid}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Toolbar: quick search, reapply, clear filters, row count. -->
+                            <Border x:Name="PART_CcToolbar" Grid.Row="0"
+                                    Background="{TemplateBinding ToolbarBackground}"
+                                    BorderBrush="{TemplateBinding GridLineBrush}" BorderThickness="0,0,0,1" Padding="6,4"
+                                    Visibility="{TemplateBinding IsToolbarVisible, Converter={StaticResource CcBoolToVisibility}}">
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,2,0" Opacity="0.75"
+                                               Text="{TemplateBinding RowCountText}" />
+                                    <Button DockPanel.Dock="Right" Margin="4,0,0,0" Padding="8,2" MinHeight="0"
+                                            Command="{x:Static local:CcCommands.ClearAllFilters}"
+                                            Content="{Binding [Toolbar_ClearFilters], Source={x:Static local:CcText.Instance}}" />
+                                    <Button DockPanel.Dock="Right" Margin="4,0,0,0" Padding="8,2" MinHeight="0"
+                                            Command="{x:Static local:CcCommands.ReapplyFilter}"
+                                            Content="{Binding [Toolbar_Reapply], Source={x:Static local:CcText.Instance}}" />
+                                    <Grid HorizontalAlignment="Left" Width="280"
+                                          Visibility="{Binding ShowQuickSearch, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CcBoolToVisibility}}">
+                                        <TextBox x:Name="PART_CcQuickSearch" VerticalContentAlignment="Center" Padding="4,2"
+                                                 Text="{Binding QuickSearchText, RelativeSource={RelativeSource TemplatedParent}, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBlock IsHitTestVisible="False" Margin="8,0,0,0" VerticalAlignment="Center" Opacity="0.5"
+                                                   Text="{Binding [Toolbar_Search], Source={x:Static local:CcText.Instance}}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="{x:Type TextBlock}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=PART_CcQuickSearch}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Standard DataGrid scrolling area. -->
+                            <ScrollViewer x:Name="DG_ScrollViewer" Grid.Row="1" Focusable="False">
+                                <ScrollViewer.Template>
+                                    <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Button Command="{x:Static local:CcCommands.SelectAll}"
+                                                    Style="{StaticResource CcSelectAllButtonStyle}"
+                                                    Width="{Binding CellsPanelHorizontalOffset, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                    Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.All}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                            <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter" Grid.Column="1"
+                                                                            Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Column}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Grid.Row="1" Grid.ColumnSpan="2"
+                                                                    CanContentScroll="{TemplateBinding CanContentScroll}" />
+                                            <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="1" Grid.Column="2" Orientation="Vertical"
+                                                       Maximum="{TemplateBinding ScrollableHeight}"
+                                                       ViewportSize="{TemplateBinding ViewportHeight}"
+                                                       Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                                            <Grid Grid.Row="2" Grid.Column="1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="{Binding NonFrozenColumnsViewportHorizontalOffset, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Column="1" Orientation="Horizontal"
+                                                           Maximum="{TemplateBinding ScrollableWidth}"
+                                                           ViewportSize="{TemplateBinding ViewportWidth}"
+                                                           Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                           Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
+                                            </Grid>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </ScrollViewer.Template>
+                                <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                            </ScrollViewer>
+
+                            <!-- Status bar: operation summaries with optional details. -->
+                            <Border x:Name="PART_CcStatus" Grid.Row="2"
+                                    Background="{TemplateBinding ToolbarBackground}"
+                                    BorderBrush="{TemplateBinding GridLineBrush}" BorderThickness="0,1,0,0" Padding="6,3"
+                                    Visibility="{TemplateBinding IsStatusVisible, Converter={StaticResource CcBoolToVisibility}}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Margin="4,0,0,0" Padding="8,1" MinHeight="0"
+                                            Command="{x:Static local:CcCommands.CloseStatus}"
+                                            Content="{Binding [Status_Close], Source={x:Static local:CcText.Instance}}" />
+                                    <ToggleButton x:Name="PART_CcDetailsToggle" DockPanel.Dock="Right" Margin="4,0,0,0" Padding="8,1" MinHeight="0"
+                                                  Content="{Binding [Status_Details], Source={x:Static local:CcText.Instance}}"
+                                                  Visibility="{Binding StatusDetails, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static local:CcNotNullToVisibilityConverter.Instance}}" />
+                                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{TemplateBinding StatusMessage}" />
+                                    <Popup x:Name="PART_CcDetailsPopup" Placement="Top" StaysOpen="False" AllowsTransparency="False"
+                                           PlacementTarget="{Binding ElementName=PART_CcDetailsToggle}"
+                                           IsOpen="{Binding IsChecked, ElementName=PART_CcDetailsToggle, Mode=TwoWay}">
+                                        <Border Background="{Binding PopupBackground, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}"
+                                                BorderBrush="{Binding GridLineBrush, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}"
+                                                BorderThickness="1">
+                                            <ListBox Width="480" MaxHeight="320" BorderThickness="0"
+                                                     VirtualizingPanel.IsVirtualizing="True"
+                                                     ItemsSource="{Binding StatusDetails, RelativeSource={RelativeSource AncestorType={x:Type local:CcDataGrid}}}">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Command="{x:Static local:CcCommands.GoToCell}" CommandParameter="{Binding}"
+                                                                HorizontalContentAlignment="Left" Cursor="Hand" Background="Transparent" BorderThickness="0">
+                                                            <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </Border>
+                                    </Popup>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Busy overlay for transactions and long filter / sort operations. -->
+                            <Grid x:Name="PART_CcBusy" Grid.RowSpan="3"
+                                  Background="{TemplateBinding OverlayBackground}"
+                                  Visibility="{TemplateBinding IsBusy, Converter={StaticResource CcBoolToVisibility}}">
+                                <Border HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="280" Padding="16"
+                                        Background="{TemplateBinding PopupBackground}"
+                                        BorderBrush="{TemplateBinding GridLineBrush}" BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock Margin="0,0,0,8" Text="{TemplateBinding BusyText}" />
+                                        <ProgressBar Height="6" Minimum="0" Maximum="100"
+                                                     Value="{Binding BusyProgress, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                                     IsIndeterminate="{Binding BusyIsIndeterminate, RelativeSource={RelativeSource TemplatedParent}}" />
+                                        <Button HorizontalAlignment="Right" Margin="0,10,0,0" Padding="12,2" MinHeight="0"
+                                                Command="{x:Static local:CcCommands.CancelBusy}"
+                                                Content="{Binding [Busy_Cancel], Source={x:Static local:CcText.Instance}}"
+                                                Visibility="{Binding BusyCanCancel, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CcBoolToVisibility}}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

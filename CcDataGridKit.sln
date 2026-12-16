@@ -1,0 +1,43 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.28307.1000
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CcDataGridKit", "CcDataGridKit\CcDataGridKit.csproj", "{172AE26B-ECDC-428C-99E9-8477A811B8F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CcDataGridKit.MaterialDesign", "CcDataGridKit.MaterialDesign\CcDataGridKit.MaterialDesign.csproj", "{D7291EA9-50EF-4CE2-82C4-551EA3B1C3BA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CcDataGridKit.Demo", "CcDataGridKit.Demo\CcDataGridKit.Demo.csproj", "{2D713D3A-EFE2-457D-8255-EE1A11895703}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CcDataGridKit.Tests", "CcDataGridKit.Tests\CcDataGridKit.Tests.csproj", "{E1FE54AA-12FA-48BD-900C-CB14482EC8C8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{172AE26B-ECDC-428C-99E9-8477A811B8F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{172AE26B-ECDC-428C-99E9-8477A811B8F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{172AE26B-ECDC-428C-99E9-8477A811B8F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{172AE26B-ECDC-428C-99E9-8477A811B8F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7291EA9-50EF-4CE2-82C4-551EA3B1C3BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7291EA9-50EF-4CE2-82C4-551EA3B1C3BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7291EA9-50EF-4CE2-82C4-551EA3B1C3BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7291EA9-50EF-4CE2-82C4-551EA3B1C3BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2D713D3A-EFE2-457D-8255-EE1A11895703}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2D713D3A-EFE2-457D-8255-EE1A11895703}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2D713D3A-EFE2-457D-8255-EE1A11895703}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2D713D3A-EFE2-457D-8255-EE1A11895703}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E1FE54AA-12FA-48BD-900C-CB14482EC8C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E1FE54AA-12FA-48BD-900C-CB14482EC8C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E1FE54AA-12FA-48BD-900C-CB14482EC8C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E1FE54AA-12FA-48BD-900C-CB14482EC8C8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {FA03CAFB-A420-445D-BE2A-01BDE628783F}
+	EndGlobalSection
+EndGlobal

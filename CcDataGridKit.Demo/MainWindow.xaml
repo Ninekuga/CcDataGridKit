@@ -1,0 +1,154 @@
+<Window x:Class="CcDataGridKit.Demo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cc="urn:ccdatagridkit"
+        Title="CcDataGridKit Demo" Width="1500" Height="900"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="OptionCheck" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0,3" />
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,10,0,4" />
+        </Style>
+        <Style x:Key="BarButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Padding" Value="10,2" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Top bar -->
+        <Border DockPanel.Dock="Top" Padding="8,6" BorderThickness="0,0,0,1" BorderBrush="#33808080">
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="Data:" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="ModeBox" Width="110" Margin="0,0,6,0" SelectedIndex="0">
+                    <ComboBoxItem Content="POCO" />
+                    <ComboBoxItem Content="Dynamic" />
+                </ComboBox>
+                <TextBlock Text="Rows:" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox x:Name="RowCountBox" Width="80" Margin="0,0,6,0" Text="500000" VerticalContentAlignment="Center" />
+                <Button Style="{StaticResource BarButton}" Content="Load" Click="OnLoadClick" />
+                <Separator Margin="6,0" />
+                <TextBlock Text="Theme:" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="ThemeBox" Width="140" Margin="0,0,6,0" SelectedIndex="0" SelectionChanged="OnThemeChanged">
+                    <ComboBoxItem Content="Default" />
+                    <ComboBoxItem Content="Material Light" />
+                    <ComboBoxItem Content="Material Dark" />
+                </ComboBox>
+                <TextBlock Text="Language:" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <ComboBox x:Name="LanguageBox" Width="110" Margin="0,0,6,0" SelectedIndex="0" SelectionChanged="OnLanguageChanged">
+                    <ComboBoxItem Content="English" Tag="en" />
+                    <ComboBoxItem Content="繁體中文" Tag="zh-TW" />
+                </ComboBox>
+                <Separator Margin="6,0" />
+                <Button Style="{StaticResource BarButton}" Content="Open CSV..." Click="OnOpenCsvClick" />
+                <Button Style="{StaticResource BarButton}" Content="Save CSV..." Click="OnSaveCsvClick" />
+                <Button Style="{StaticResource BarButton}" Content="Undo" Command="{x:Static cc:CcCommands.Undo}" CommandTarget="{Binding ElementName=Grid}" />
+                <Button Style="{StaticResource BarButton}" Content="Redo" Command="{x:Static cc:CcCommands.Redo}" CommandTarget="{Binding ElementName=Grid}" />
+                <TextBlock x:Name="DirtyText" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Event log -->
+        <Border DockPanel.Dock="Bottom" Padding="8,4" BorderThickness="0,1,0,0" BorderBrush="#33808080">
+            <TextBlock x:Name="EventText" TextTrimming="CharacterEllipsis" Opacity="0.8" />
+        </Border>
+
+        <!-- Options -->
+        <ScrollViewer DockPanel.Dock="Left" Width="210" VerticalScrollBarVisibility="Auto" Padding="10,0,6,10">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Section}" Text="Editing" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="AllowClearCells" IsChecked="{Binding AllowClearCells, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="AllowDeleteRows" IsChecked="{Binding AllowDeleteRows, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="AllowAddRows" IsChecked="{Binding AllowAddRows, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="AllowRowReorder" IsChecked="{Binding AllowRowReorder, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="Validation: Mark" Checked="OnValidationModeChanged" Unchecked="OnValidationModeChanged" x:Name="MarkValidationBox" />
+
+                <TextBlock Style="{StaticResource Section}" Text="Filter / sort" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="ShowColumnFilter" IsChecked="{Binding ShowColumnFilter, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="ShowQuickSearch" IsChecked="{Binding ShowQuickSearch, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="AllowSorting" IsChecked="{Binding AllowSorting, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="All columns CanSort" Checked="OnCanSortChanged" Unchecked="OnCanSortChanged" />
+
+                <TextBlock Style="{StaticResource Section}" Text="Layout" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="AllowColumnResize" IsChecked="{Binding AllowColumnResize, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="AllowColumnReorder" IsChecked="{Binding AllowColumnReorder, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="ShowColumnChooser" IsChecked="{Binding ShowColumnChooser, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="ShowContextMenu" IsChecked="{Binding ShowContextMenu, ElementName=Grid}" />
+                <CheckBox Style="{StaticResource OptionCheck}" Content="ShowStatusBar" IsChecked="{Binding ShowStatusBar, ElementName=Grid}" />
+                <TextBlock Text="FrozenColumnCount" Margin="0,6,0,2" />
+                <ComboBox SelectedIndex="0" SelectionChanged="OnFrozenChanged">
+                    <ComboBoxItem Content="0" />
+                    <ComboBoxItem Content="1" />
+                    <ComboBoxItem Content="2" />
+                    <ComboBoxItem Content="3" />
+                </ComboBox>
+                <TextBlock Text="RowHeaderMode" Margin="0,6,0,2" />
+                <ComboBox x:Name="RowHeaderBox" SelectedIndex="0" SelectionChanged="OnRowHeaderModeChanged">
+                    <ComboBoxItem Content="ViewIndex" />
+                    <ComboBoxItem Content="SourceIndex" />
+                    <ComboBoxItem Content="None" />
+                </ComboBox>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Style="{StaticResource BarButton}" Content="Save layout" Click="OnSaveLayoutClick" />
+                    <Button Style="{StaticResource BarButton}" Content="Restore" Click="OnRestoreLayoutClick" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource Section}" Text="API" />
+                <Button Margin="0,2" Content="External change (clears undo)" Click="OnExternalChangeClick" />
+                <Button Margin="0,2" Content="Filter: Quantity &gt; 250" Click="OnFilterApiClick" />
+                <Button Margin="0,2" Content="Clear filters" Click="OnClearFiltersClick" />
+                <Button Margin="0,2" Content="Mark saved" Click="OnMarkSavedClick" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Side tabs -->
+        <TabControl DockPanel.Dock="Right" Width="420" Margin="6,6,6,6">
+            <TabItem Header="Performance">
+                <DockPanel Margin="6">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock x:Name="FpsText" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock x:Name="MemoryText" Margin="0,2,0,8" />
+                        <WrapPanel>
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="Select all" Click="OnPerfSelectAll" />
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="Copy selection" Click="OnPerfCopy" />
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="Paste" Click="OnPerfPaste" />
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="Fill down" Click="OnPerfFillDown" />
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="Undo" Click="OnPerfUndo" />
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="Redo" Click="OnPerfRedo" />
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="Sort Price" Click="OnPerfSort" />
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="Clear sort" Click="OnPerfClearSort" />
+                            <Button Style="{StaticResource BarButton}" Margin="0,0,6,6" Content="GC" Click="OnPerfGc" />
+                        </WrapPanel>
+                        <TextBlock Text="Timings" Style="{StaticResource Section}" />
+                    </StackPanel>
+                    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,6,0,0" Padding="10,2" Content="Clear log" Click="OnClearPerfLog" />
+                    <ListBox x:Name="PerfLog" FontFamily="Consolas" />
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="IronPython">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="2*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBox x:Name="ScriptBox" FontFamily="Consolas" AcceptsReturn="True" AcceptsTab="True"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap" />
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6">
+                        <Button x:Name="RunButton" Style="{StaticResource BarButton}" Content="Run" Click="OnRunScriptClick" />
+                        <Button Style="{StaticResource BarButton}" Content="Cancel" Command="{x:Static cc:CcCommands.CancelBusy}" CommandTarget="{Binding ElementName=Grid}" />
+                        <Button Style="{StaticResource BarButton}" Content="Sample" Click="OnSampleScriptClick" />
+                        <Button Style="{StaticResource BarButton}" Content="Clear output" Click="OnClearOutputClick" />
+                    </StackPanel>
+                    <TextBox x:Name="OutputBox" Grid.Row="2" FontFamily="Consolas" IsReadOnly="True"
+                             VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <cc:CcDataGrid x:Name="Grid" Margin="6" />
+    </DockPanel>
+</Window>

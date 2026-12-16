@@ -1,0 +1,22 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.cache
+
+# Visual Studio
+.vs/
+*.vspscc
+*.vssscc
+TestResults/
+
+# NuGet (packages.config restore folder)
+packages/
+!packages/build/
+
+# WPF temporary projects
+*_wpftmp.csproj
+
+# Local design notes (not published)
+DESIGN.md
