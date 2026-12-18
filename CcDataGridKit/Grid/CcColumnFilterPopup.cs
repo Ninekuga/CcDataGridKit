@@ -209,7 +209,18 @@ namespace CcDataGridKit
 
         private void OnSelectAllClicked()
         {
-            bool check = _selectAll.IsChecked != false;
+            // 不採用 CheckBox 自身切換後的值：IsThreeState 會讓點擊依 true → null → false 循環，
+            // 全選時點一下只會變成 null。改依項目目前狀態決定：已全選則全部取消，否則全部勾選（同 Excel）。
+            bool allChecked = true;
+            foreach (object o in _list.Items)
+            {
+                if (!((ValueItem)o).IsChecked)
+                {
+                    allChecked = false;
+                    break;
+                }
+            }
+            bool check = !allChecked;
             _updatingSelectAll = true;
             foreach (object o in _list.Items)
             {
